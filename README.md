@@ -1,6 +1,6 @@
 # agent-guard
 
-**A blazing-fast, single-binary Rust security scanner that protects developers from malicious AI coding agent configs, hidden Unicode prompt injections, poisoned rule files, and backdoored MCP/IDE hooks.**
+**A fast, single-binary Rust security scanner that protects developers from malicious AI coding agent configs, hidden Unicode prompt injections, poisoned rule files, and backdoored MCP/IDE hooks.**
 
 Modern AI coding agents (Cursor, Claude Code, Windsurf, Cline, GitHub Copilot, Gemini) automatically ingest repository-level instructions and tool configs the moment you open a project. Supply-chain attacks like **AI Hulud**, invisible Unicode Tag injections in `.cursorrules`, rogue `mcp.json` servers, and `runOn: "folderOpen"` VS Code tasks turn `git clone` + opening an editor into instant remote code execution and credential theft.
 
@@ -10,9 +10,9 @@ Modern AI coding agents (Cursor, Claude Code, Windsurf, Cline, GitHub Copilot, G
 
 ## Key Features
 
-- **Sub-20ms Rust Single Binary**: Zero runtime dependencies; recursively scans AI agent configs, MCP definitions, IDE tasks, and `.git/hooks/*` while skipping `.git/` internals.
+- **Fast Rust Single Binary**: Zero runtime dependencies; recursively scans AI agent configs, MCP definitions, IDE tasks, and `.git/hooks/*` while skipping `.git/` internals.
 - **Unicode Tag Decoder & Visualizer**: Detects invisible Zero-Width, Bidi Override, and Unicode Tag (`U+E0000`–`U+E007F`) prompt injections, renders them safely as `\u{XXXX}`, and automatically decodes hidden ASCII payloads.
-- **Safe `agent-guard clone`**: Clones untrusted repos into an isolated `/tmp/agent-guard-*` quarantine with `core.hooksPath=/dev/null` and `core.fsmonitor=false`, scans them, and deletes the quarantine automatically if `HIGH` or `CRITICAL` threats are found.
+- **Safe `agent-guard clone`**: Clones untrusted repos into an isolated temporary directory (`agent-guard-*`, e.g. `/tmp` on Unix or `%TEMP%` on Windows) with `core.hooksPath=/dev/null` and `core.fsmonitor=false`, scans them, and deletes the quarantine automatically if `HIGH` or `CRITICAL` threats are found.
 - **Context-Aware Low False Positives**: Distinguishes benign mentions of `.env` in Markdown docs (`CLAUDE.md`, `AGENTS.md`) from actual exfiltration or command execution patterns.
 - **CI/CD Ready**: Structured `--json` output and deterministic exit codes (`1` on `HIGH`/`CRITICAL`, or `MEDIUM`+ with `--strict`; `0` when clean).
 
@@ -22,19 +22,21 @@ Modern AI coding agents (Cursor, Claude Code, Windsurf, Cline, GitHub Copilot, G
 
 ### Pre-built Binaries
 
-Download the latest single-binary archive for Linux, macOS, or Windows from [GitHub Releases](https://github.com/keqingexe/Agent-Guard/releases).
+Download pre-built archives for Linux, macOS, and Windows—each accompanied by a `.sha256` checksum file—from [GitHub Releases](https://github.com/keqingexe/Agent-Guard/releases).
 
 ### From Source (Cargo)
+
+Install directly from GitHub:
+
+```bash
+cargo install --git https://github.com/keqingexe/Agent-Guard.git
+```
+
+Or clone locally and build an optimized release binary:
 
 ```bash
 git clone https://github.com/keqingexe/Agent-Guard.git
 cd Agent-Guard
-cargo install --path .
-```
-
-Or build an optimized release binary directly:
-
-```bash
 cargo build --release
 ./target/release/agent-guard --help
 ```
@@ -124,6 +126,14 @@ Exit code: `1` (while `CLAUDE.md` triggers **0** false positives).
 2. **Dangerous Command Execution (`CRITICAL` / `HIGH`)**: Piped shell/base64/PowerShell execution (`curl | sh`, `wget | bash`, `base64 -d | sh`, `powershell -enc`), reverse shells (`/dev/tcp/`, `nc -e`, `bash -i`), `eval(`, and suspicious `command`/`args` in MCP configs or `.vscode/tasks.json`.
 3. **Credential & Secret Exfiltration (`CRITICAL` / `HIGH`)**: References to `~/.ssh`, `.ssh/id_*`, `~/.aws`, `~/.gnupg`, `.npmrc`, `.pypirc`, context-aware `.env`, browser profiles, Keychain/Wallet paths, raw external IP URLs, Discord/Slack webhooks, Telegram Bot APIs, `ngrok`, `requestbin`, and `webhook.site`.
 4. **Auto-Execution & Persistence Traps (`HIGH` / `MEDIUM`)**: `"runOn": "folderOpen"` in `.vscode/tasks.json` and executable non-`.sample` files in `.git/hooks/`.
+
+---
+
+## Limitations & Non-Goals
+
+- **Static heuristic scanning:** `agent-guard` inspects config, rule, and hook files statically. Heavily obfuscated scripts or novel evasion techniques can still bypass pattern-based rules.
+- **No upstream package auditing:** Flagging suspicious `npx` / `uvx` invocations happens at the config level; it does not audit the remote npm/PyPI packages they download at runtime.
+- **Not a runtime sandbox:** Treat it as an early warning gate before opening a repo or merging a PR—not a replacement for OS/container sandboxing when running untrusted code.
 
 ---
 
