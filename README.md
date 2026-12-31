@@ -2,7 +2,8 @@
 
 **A fast, single-binary Rust security scanner that protects developers from malicious AI coding agent configs, hidden Unicode prompt injections, poisoned rule files, and backdoored MCP/IDE hooks.**
 
-Modern AI coding agents (Cursor, Claude Code, Windsurf, Cline, GitHub Copilot, Gemini) automatically ingest repository-level instructions and tool configs the moment you open a project. Supply-chain attacks like **AI Hulud**, invisible Unicode Tag injections in `.cursorrules`, rogue `mcp.json` servers, and `runOn: "folderOpen"` VS Code tasks turn `git clone` + opening an editor into instant remote code execution and credential theft.
+Modern AI coding agents (Cursor, Claude Code, Windsurf, Cline, GitHub Copilot, Gemini) automatically ingest repository-level instructions and tool configs the moment you open a project. Invisible Unicode Tag injections in `.cursorrules`, rogue `mcp.json` servers, and `runOn: "folderOpen"` VS Code tasks turn `git clone` + opening an editor into instant remote code execution and credential theft.
+
 
 `agent-guard` scans repositories in milliseconds—and can even **quarantine-clone** untrusted repos before a single Git hook or editor ever touches them.
 
