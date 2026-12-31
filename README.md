@@ -8,6 +8,10 @@ Modern AI coding agents (Cursor, Claude Code, Windsurf, Cline, GitHub Copilot, G
 
 ---
 
+![agent-guard demo](./assets/demo.gif)
+
+---
+
 ## Key Features
 
 - **Fast Rust Single Binary**: Zero runtime dependencies; recursively scans AI agent configs, MCP definitions, IDE tasks, and `.git/hooks/*` while skipping `.git/` internals.
